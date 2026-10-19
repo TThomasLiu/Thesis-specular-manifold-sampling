@@ -146,24 +146,24 @@ public:
 
     bool render(Scene *scene, Sensor *sensor) override {
         auto shapes = scene->caustic_casters_multi_scatter();
-        if (m_visnet_sms_config.visnet_enable){
-            for (size_t shape_idx = 0; shape_idx < shapes.size(); ++shape_idx) {
-                const ShapePtr specular_shape = shapes[shape_idx];
+        for (size_t shape_idx = 0; shape_idx < shapes.size(); ++shape_idx) {
+            const ShapePtr specular_shape = shapes[shape_idx];
+            if (m_visnet_sms_config.visnet_enable){
                 if (!specular_shape->visnet_model_path().empty()) {
                     torch_load_visnet_model(specular_shape->visnet_model_path().c_str(), m_device_gpu);
                     m_to_model = specular_shape->to_object();
 
-                    if(!specular_shape->flow_model_path().empty()){
-                        torch_load_flow_model(specular_shape->flow_model_path().c_str(), m_device_gpu);
+                }
+            }
+            if(!specular_shape->flow_model_path().empty()){
+                torch_load_flow_model(specular_shape->flow_model_path().c_str(), m_device_gpu);
 
-                        // load m_to_world matrix to flat vector
-                        const auto& m4 = specular_shape->to_world().matrix;
-                        m_flat_to_world.resize(9);
-                        for (int i = 0; i < 3; i++) {
-                            for (int j = 0; j < 3; j++) {
-                                m_flat_to_world[i * 3 + j] = m4(i, j);
-                            }
-                        }
+                // load m_to_world matrix to flat vector
+                const auto& m4 = specular_shape->to_world().matrix;
+                m_flat_to_world.resize(9);
+                for (int i = 0; i < 3; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        m_flat_to_world[i * 3 + j] = m4(i, j);
                     }
                 }
             }
@@ -718,7 +718,7 @@ protected:
                                     // test sample ei
                                     sample_emitter(variable_set.si, scene->caustic_emitters_multi_scatter(), variable_set.sampler);
     
-                                    if (!m_visnet_sms_config.visnet_enable) continue;
+                                    // if (!m_visnet_sms_config.visnet_enable) continue;
     
                                     if (variable_set.active && 
                                         variable_set.si.is_valid() && 
@@ -749,7 +749,9 @@ protected:
                     {
                         if (SMS_enable_count > 0) {
                             ScopedPhase scope_phase(ProfilerPhase::TorchModelRun);
-                            torch_visnet_forward(model_inputs.data(), model_outputs.data(), SMS_enable_count, m_visnet_sms_config.visnet_threshold);
+                            if(m_visnet_sms_config.visnet_enable){
+                                torch_visnet_forward(model_inputs.data(), model_outputs.data(), SMS_enable_count, m_visnet_sms_config.visnet_threshold);
+                            }
 
                             // create data for flow model
                             int flow_enable_count = 0;
@@ -758,7 +760,7 @@ protected:
                                 WaveVariables& variable_set = wave_variables[compact_map[i]];
                                 if(variable_set.model_index == -1) continue;
 
-                                if(model_outputs[variable_set.model_index]){
+                                if(!m_visnet_sms_config.visnet_enable||model_outputs[variable_set.model_index]){
                                     // swap model_input if trace path
                                     if(this->m_photon_mode){
                                         // photon mode
@@ -783,9 +785,9 @@ protected:
 
 
                             if(flow_enable_count > 0){
-                                std::cout<<"flow_enable_count: "<<flow_enable_count<<std::endl;
+                                // std::cout<<"flow_enable_count: "<<flow_enable_count<<std::endl;
                                 torch_flow_forward(model_inputs.data(), m_flat_to_world.data(), flow_direction.data(), flow_direction_weight.data(), flow_enable_count, 8);
-                                std::cout<<"called flow model"<<std::endl;
+                                // std::cout<<"called flow model"<<std::endl;
                             }
 
                         }
