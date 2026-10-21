@@ -15,7 +15,7 @@ def run_cmd(command, name):
 
 # 5 min for all methods that we want to compare
 # timeout = 5*60
-timeout = 50*60
+timeout = 50*60*60
 # timeout = 5
 # timeout = 30
 
@@ -112,6 +112,40 @@ cmd += "-Dblock_size={} ".format(256)
 # print(cmd)
 # run_cmd(cmd, name)
 
+name = "slab_flow_100spp_nonvisnet_test"
+cmd = "mitsuba "
+cmd += "slab_flow.xml "
+cmd += "-o results/{}.exr ".format(name)
+# cmd += "-Dspp=999999999 "
+cmd += "-Dspp=100 "
+cmd += "-Dsamples_per_pass=1 "
+cmd += "-Dtimeout={} ".format(timeout)
+cmd += "-Dcaustics_biased=false "
+
+cmd += "-Dmodel_device=gpu "
+cmd += "-Dvisnet_enable=false "
+cmd += "-Dphoton_mode=true "
+
+cmd += "-Dblock_size={} ".format(256)
+# print(cmd)
+run_cmd(cmd, name)
+
+name = "slab_flow_path_100spp_nonvisnet_test"
+cmd = "mitsuba "
+cmd += "slab_flow.xml "
+cmd += "-o results/{}.exr ".format(name)
+# cmd += "-Dspp=999999999 "
+cmd += "-Dspp=100 "
+cmd += "-Dsamples_per_pass=1 "
+cmd += "-Dtimeout={} ".format(timeout)
+cmd += "-Dcaustics_biased=false "
+cmd += "-Dmodel_device=gpu "
+cmd += "-Dvisnet_enable=false "
+cmd += "-Dphoton_mode=false "
+cmd += "-Dblock_size={} ".format(256)
+# print(cmd)
+run_cmd(cmd, name)
+
 
 # name = "slab_visnet_eval_test"
 # cmd = "mitsuba "
@@ -195,7 +229,7 @@ cmd += "-Dcaustics_biased=true "
 cmd += "-Dcaustics_max_trials=4 "
 cmd += "-Dvisnet_enable=false "
 # print(cmd)
-run_cmd(cmd, name)
+# run_cmd(cmd, name)
 
 
 name = "slab_visnet_5min_biassms_test"
@@ -213,7 +247,7 @@ cmd += "-Dvisnet_rr_threshold=0.1 "
 cmd += "-Dvisnet_threshold=0.4 "
 cmd += "-Dblock_size={} ".format(block_size)
 # print(cmd)
-run_cmd(cmd, name)
+# run_cmd(cmd, name)
 
 name = "slab_100spp_sms_test"
 cmd = "mitsuba "

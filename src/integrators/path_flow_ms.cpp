@@ -152,15 +152,16 @@ public:
                 if (!specular_shape->visnet_model_path().empty()) {
                     torch_load_visnet_model(specular_shape->visnet_model_path().c_str(), m_device_gpu);
                     m_to_model = specular_shape->to_object();
-
+                    
                 }
             }
             if(!specular_shape->flow_model_path().empty()){
                 torch_load_flow_model(specular_shape->flow_model_path().c_str(), m_device_gpu);
-
+                
                 // load m_to_world matrix to flat vector
                 const auto& m4 = specular_shape->to_world().matrix;
                 m_flat_to_world.resize(9);
+                m_to_model = specular_shape->to_object();
                 for (int i = 0; i < 3; i++) {
                     for (int j = 0; j < 3; j++) {
                         m_flat_to_world[i * 3 + j] = m4(i, j);
