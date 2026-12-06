@@ -22,17 +22,18 @@ timeout = 50*60*60
 block_size = 1024
 # block_size = 512
 
-name = "slab_sms_test"
+name = "dragon_sms_test"
 cmd = "mitsuba "
-cmd += "slab_sms.xml "
+cmd += "dragon_sms.xml "
 cmd += "-o results/{}.exr ".format(name)
 # cmd += "-Dspp=999999999 "
-cmd += "-Dspp=5 "
+cmd += "-Dspp=10 "
+cmd += "-Dcaustics_bounces=2 "
 cmd += "-Dsamples_per_pass=1 "
 cmd += "-Dtimeout={} ".format(timeout)
 cmd += "-Dcaustics_biased=false "
 # cmd += "-Dcaustics_max_trials={} ".format(8)
-# run_cmd(cmd, name)
+run_cmd(cmd, name)
 
 name = "slab_visnet_sms_vis_test"
 cmd = "mitsuba "
@@ -55,4 +56,4 @@ cmd += "-Dvisnet_threshold=0.4 "
 cmd += "-Dblock_size={} ".format(block_size)
 # print(cmd)
 # run_cmd(cmd, name)
-
+print("Done")
