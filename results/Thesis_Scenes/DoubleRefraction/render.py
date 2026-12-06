@@ -38,23 +38,18 @@ name = "slab_visnet_sms_vis_test"
 cmd = "mitsuba "
 cmd += "slab_visnet_sms.xml "
 cmd += "-o results/{}.exr ".format(name)
-cmd += "-Dspp=999999999 "
-# cmd += "-Dspp=5 "
+# cmd += "-Dspp=999999999 "
+cmd += "-Dspp=5 "
 cmd += "-Dsamples_per_pass=1 "
 cmd += "-Dtimeout={} ".format(timeout)
 cmd += "-Dcaustics_biased=false "
-
-# cmd += "-Dcaustics_biased=true "
-# cmd += "-Dcaustics_max_trials=8 "
-
 cmd += "-Dmodel_device=gpu "
 cmd += "-Dvisnet_enable=true "
 cmd += "-Dvisnet_rr_threshold=0.1 "
 cmd += "-Dvisnet_threshold=0.4 "
-
 cmd += "-Dblock_size={} ".format(block_size)
-# print(cmd)
-# run_cmd(cmd, name)
+print(cmd)
+run_cmd(cmd, name)
 
 name = "slab_visnet_sms_test"
 cmd = "mitsuba "
@@ -128,7 +123,7 @@ cmd += "-Dphoton_mode=true "
 
 cmd += "-Dblock_size={} ".format(256)
 # print(cmd)
-run_cmd(cmd, name)
+# run_cmd(cmd, name)
 
 name = "slab_flow_path_100spp_nonvisnet_test"
 cmd = "mitsuba "
@@ -144,7 +139,7 @@ cmd += "-Dvisnet_enable=false "
 cmd += "-Dphoton_mode=false "
 cmd += "-Dblock_size={} ".format(256)
 # print(cmd)
-run_cmd(cmd, name)
+# run_cmd(cmd, name)
 
 
 # name = "slab_visnet_eval_test"
